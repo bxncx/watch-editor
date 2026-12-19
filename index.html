@@ -2,186 +2,301 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atomic Watch Editor</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atomic Watch Editor</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: #080b12;
-            color: white;
-            font-family: Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #080b12;
+    color: white;
+    font-family: Arial, sans-serif;
+}
 
-        .container {
-            width: 100%;
-            max-width: 420px;
-            background: #111827;
-            border: 1px solid #263449;
-            border-radius: 18px;
-            padding: 25px;
-        }
+.container {
+    width: 100%;
+    max-width: 430px;
+    padding: 25px;
+    background: #111827;
+    border: 1px solid #263449;
+    border-radius: 18px;
+}
 
-        .logo {
-            color: #3b82f6;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 4px;
-            margin-bottom: 8px;
-        }
+.logo {
+    color: #3b82f6;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 4px;
+}
 
-        h1 {
-            font-size: 25px;
-            margin: 0 0 8px;
-        }
+h1 { margin: 10px 0 8px; }
 
-        .subtitle {
-            color: #94a3b8;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
+.subtitle {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
 
-        label {
-            display: block;
-            font-size: 13px;
-            color: #cbd5e1;
-            margin-bottom: 9px;
-        }
+label {
+    display: block;
+    margin: 17px 0 8px;
+    color: #cbd5e1;
+    font-size: 13px;
+}
 
-        input, textarea {
-            width: 100%;
-            padding: 14px;
-            border-radius: 10px;
-            border: 1px solid #334155;
-            background: #080b12;
-            color: white;
-            font-size: 15px;
-            outline: none;
-            font-family: Arial, sans-serif;
-        }
+input, textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #334155;
+    border-radius: 9px;
+    background: #080b12;
+    color: white;
+    font-size: 15px;
+    outline: none;
+    font-family: Arial, sans-serif;
+}
 
-        input:focus, textarea:focus {
-            border-color: #3b82f6;
-        }
+input:focus, textarea:focus {
+    border-color: #3b82f6;
+}
 
-        input {
-            margin-bottom: 20px;
-        }
+textarea {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.5;
+}
 
-        textarea {
-            min-height: 170px;
-            resize: vertical;
-            line-height: 1.5;
-        }
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 16px;
+    border: 0;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
 
-        button {
-            width: 100%;
-            margin-top: 16px;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #2563eb;
-            color: white;
-            font-size: 15px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
 
-        button:active {
-            background: #1d4ed8;
-        }
+.status {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+    overflow-wrap: anywhere;
+}
 
-        .status {
-            margin-top: 16px;
-            font-size: 13px;
-            color: #94a3b8;
-            text-align: center;
-        }
-
-        .footer {
-            margin-top: 25px;
-            text-align: center;
-            color: #475569;
-            font-size: 11px;
-            letter-spacing: 2px;
-        }
-    </style>
+.footer {
+    margin-top: 25px;
+    text-align: center;
+    color: #475569;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+</style>
 </head>
 
 <body>
-
 <div class="container">
 
     <div class="logo">ATOMIC</div>
-
     <h1>Watch Editor</h1>
+    <div class="subtitle">Garmin üzenet szerkesztése</div>
 
-    <div class="subtitle">
-        Garmin üzenet szerkesztése
-    </div>
+    <label>GitHub felhasználónév</label>
+    <input id="owner" placeholder="Pl. legendarybence">
 
-    <label for="title">Üzenet címe</label>
-    <input
-        id="title"
-        type="text"
-        maxlength="60"
-        placeholder="Pl. Fontos információ"
-    >
+    <label>Repository neve</label>
+    <input id="repo" placeholder="atomic-watch-editor">
 
-    <label for="message">Üzenet tartalma</label>
-    <textarea
-        id="message"
-        maxlength="2000"
-        placeholder="Írd ide, mi jelenjen meg az órádon..."
-    ></textarea>
+    <label>GitHub hozzáférési token</label>
+    <input id="token" type="password" placeholder="GitHub token">
 
-    <button onclick="saveMessage()">
+    <label>Üzenet címe</label>
+    <input id="title" maxlength="60" placeholder="Pl. Fontos információ">
+
+    <label>Üzenet szövege</label>
+    <textarea id="message" maxlength="2000"
+        placeholder="Írd ide az órán megjelenő üzenetet..."></textarea>
+
+    <button id="saveButton" onclick="saveMessage()">
         Üzenet mentése
     </button>
 
-    <div class="status" id="status">
-        Nincs még mentés.
-    </div>
+    <button onclick="loadMessage()" style="background:#263449">
+        Mentett üzenet betöltése
+    </button>
 
-    <div class="footer">
-        ATOMIC SMART WATCH
-    </div>
+    <div class="status" id="status">Várakozás...</div>
 
+    <div class="footer">ATOMIC SMART WATCH</div>
 </div>
 
 <script>
-    const titleInput = document.getElementById("title");
-    const messageInput = document.getElementById("message");
-    const statusText = document.getElementById("status");
+const ownerInput = document.getElementById("owner");
+const repoInput = document.getElementById("repo");
+const tokenInput = document.getElementById("token");
+const titleInput = document.getElementById("title");
+const messageInput = document.getElementById("message");
+const statusText = document.getElementById("status");
+const saveButton = document.getElementById("saveButton");
 
-    function saveMessage() {
-        const title = titleInput.value.trim();
-        const message = messageInput.value.trim();
+ownerInput.value = localStorage.getItem("atomic_owner") || "";
+repoInput.value = localStorage.getItem("atomic_repo") || "";
+tokenInput.value = localStorage.getItem("atomic_token") || "";
 
-        if (!title || !message) {
-            statusText.textContent = "A cím és az üzenet is kötelező!";
+function getSettings() {
+    return {
+        owner: ownerInput.value.trim(),
+        repo: repoInput.value.trim(),
+        token: tokenInput.value.trim()
+    };
+}
+
+function apiUrl(owner, repo) {
+    return `https://api.github.com/repos/${owner}/${repo}/contents/message.json`;
+}
+
+function encodeBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+
+    bytes.forEach(byte => {
+        binary += String.fromCharCode(byte);
+    });
+
+    return btoa(binary);
+}
+
+function decodeBase64(text) {
+    const binary = atob(text.replace(/\n/g, ""));
+    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+}
+
+async function loadMessage() {
+    const { owner, repo } = getSettings();
+
+    if (!owner || !repo) {
+        statusText.textContent = "Add meg a GitHub felhasználóneved és repositorydat!";
+        return;
+    }
+
+    statusText.textContent = "Üzenet betöltése...";
+
+    try {
+        const response = await fetch(apiUrl(owner, repo), {
+            headers: {
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28"
+            },
+            cache: "no-store"
+        });
+
+        if (response.status === 404) {
+            statusText.textContent = "Még nincs elmentett üzenet.";
             return;
         }
 
-        localStorage.setItem("atomic_title", title);
-        localStorage.setItem("atomic_message", message);
+        if (!response.ok) {
+            throw new Error("GitHub hiba: " + response.status);
+        }
 
-        statusText.textContent = "Sikeresen mentve ezen az eszközön!";
+        const file = await response.json();
+        const data = JSON.parse(decodeBase64(file.content));
+
+        titleInput.value = data.title || "";
+        messageInput.value = data.content || "";
+
+        statusText.textContent = "Mentett üzenet betöltve!";
+    } catch (error) {
+        statusText.textContent = error.message;
+    }
+}
+
+async function saveMessage() {
+    const { owner, repo, token } = getSettings();
+    const title = titleInput.value.trim();
+    const content = messageInput.value.trim();
+
+    if (!owner || !repo || !token || !title || !content) {
+        statusText.textContent = "Minden mezőt tölts ki!";
+        return;
     }
 
-    titleInput.value = localStorage.getItem("atomic_title") || "";
-    messageInput.value = localStorage.getItem("atomic_message") || "";
-</script>
+    localStorage.setItem("atomic_owner", owner);
+    localStorage.setItem("atomic_repo", repo);
+    localStorage.setItem("atomic_token", token);
 
+    saveButton.disabled = true;
+    statusText.textContent = "Mentés folyamatban...";
+
+    try {
+        const url = apiUrl(owner, repo);
+
+        const headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + token,
+            "X-GitHub-Api-Version": "2022-11-28",
+            "Content-Type": "application/json"
+        };
+
+        // Megnézzük, létezik-e már a fájl.
+        const existing = await fetch(url, { headers });
+        let sha = null;
+
+        if (existing.ok) {
+            const file = await existing.json();
+            sha = file.sha;
+        } else if (existing.status !== 404) {
+            throw new Error("GitHub hiba: " + existing.status);
+        }
+
+        const data = {
+            title: title,
+            content: content,
+            updatedAt: new Date().toISOString()
+        };
+
+        const body = {
+            message: "Update Atomic Watch message",
+            content: encodeBase64(JSON.stringify(data, null, 2))
+        };
+
+        if (sha) body.sha = sha;
+
+        const response = await fetch(url, {
+            method: "PUT",
+            headers,
+            body: JSON.stringify(body)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.message || "Mentési hiba: " + response.status);
+        }
+
+        statusText.textContent = "Sikeresen elmentve GitHubra!";
+    } catch (error) {
+        statusText.textContent = error.message;
+    } finally {
+        saveButton.disabled = false;
+    }
+}
+</script>
 </body>
 </html>
