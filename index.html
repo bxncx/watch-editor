@@ -58,22 +58,30 @@
             margin-bottom: 9px;
         }
 
-        textarea {
+        input, textarea {
             width: 100%;
-            min-height: 170px;
-            resize: vertical;
             padding: 14px;
             border-radius: 10px;
             border: 1px solid #334155;
             background: #080b12;
             color: white;
             font-size: 15px;
-            line-height: 1.5;
             outline: none;
+            font-family: Arial, sans-serif;
         }
 
-        textarea:focus {
+        input:focus, textarea:focus {
             border-color: #3b82f6;
+        }
+
+        input {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            min-height: 170px;
+            resize: vertical;
+            line-height: 1.5;
         }
 
         button {
@@ -122,8 +130,15 @@
         Garmin üzenet szerkesztése
     </div>
 
-    <label for="message">Üzenet tartalma</label>
+    <label for="title">Üzenet címe</label>
+    <input
+        id="title"
+        type="text"
+        maxlength="60"
+        placeholder="Pl. Fontos információ"
+    >
 
+    <label for="message">Üzenet tartalma</label>
     <textarea
         id="message"
         maxlength="2000"
@@ -145,24 +160,27 @@
 </div>
 
 <script>
+    const titleInput = document.getElementById("title");
     const messageInput = document.getElementById("message");
     const statusText = document.getElementById("status");
 
     function saveMessage() {
-        const message = messageInput.value;
+        const title = titleInput.value.trim();
+        const message = messageInput.value.trim();
 
-        if (!message.trim()) {
-            statusText.textContent = "Írj be egy üzenetet!";
+        if (!title || !message) {
+            statusText.textContent = "A cím és az üzenet is kötelező!";
             return;
         }
 
+        localStorage.setItem("atomic_title", title);
         localStorage.setItem("atomic_message", message);
 
-        statusText.textContent = "Mentve ezen az eszközön!";
+        statusText.textContent = "Sikeresen mentve ezen az eszközön!";
     }
 
-    messageInput.value =
-        localStorage.getItem("atomic_message") || "";
+    titleInput.value = localStorage.getItem("atomic_title") || "";
+    messageInput.value = localStorage.getItem("atomic_message") || "";
 </script>
 
 </body>
