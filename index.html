@@ -169,7 +169,7 @@ function getSettings() {
 
 function apiUrl(owner, repo) {
     return `https://api.github.com/repos/${owner}/${repo}/contents/message.json`;
-}
+        }
 
 function encodeBase64(text) {
     const bytes = new TextEncoder().encode(text);
@@ -228,6 +228,7 @@ async function loadMessage() {
     }
 }
 
+
 async function saveMessage() {
     const { owner, repo, token } = getSettings();
     const title = titleInput.value.trim();
@@ -255,20 +256,24 @@ async function saveMessage() {
             "Content-Type": "application/json"
         };
 
-        // Megnézzük, létezik-e már a fájl.
-        const existing = await fetch(url, { headers });
+        // Aktuális fájl és SHA lekérése
+        const existing = await fetch(url + "?t=" + Date.now(), {
+            headers,
+            cache: "no-store"
+        });
+
         let sha = null;
 
         if (existing.ok) {
             const file = await existing.json();
             sha = file.sha;
         } else if (existing.status !== 404) {
-            throw new Error("GitHub hiba: " + existing.status);
+            throw new Error("Lekérési hiba: " + existing.status);
         }
 
         const data = {
-            title: title,
-            content: content,
+            title,
+            content,
             updatedAt: new Date().toISOString()
         };
 
@@ -277,7 +282,9 @@ async function saveMessage() {
             content: encodeBase64(JSON.stringify(data, null, 2))
         };
 
-        if (sha) body.sha = sha;
+        if (sha) {
+            body.sha = sha;
+        }
 
         const response = await fetch(url, {
             method: "PUT",
@@ -290,13 +297,36 @@ async function saveMessage() {
             throw new Error(error.message || "Mentési hiba: " + response.status);
         }
 
-        statusText.textContent = "Sikeresen elmentve GitHubra!";
+        // Visszaellenőrizzük a GitHubon tárolt tartalmat
+        const verify = await fetch(url + "?t=" + Date.now(), {
+            headers,
+            cache: "no-store"
+        });
+
+        if (!verify.ok) {
+            throw new Error("A mentés ellenőrzése sikertelen.");
+        }
+
+        const savedFile = await verify.json();
+        const savedData = JSON.parse(decodeBase64(savedFile.content));
+
+        if (
+            savedData.title !== title ||
+            savedData.content !== content
+        ) {
+            throw new Error("A GitHubon tárolt tartalom nem egyezik!");
+        }
+
+        statusText.textContent = "Sikeresen elmentve és ellenőrizve!";
+
     } catch (error) {
         statusText.textContent = error.message;
+
     } finally {
         saveButton.disabled = false;
     }
 }
+
 </script>
 </body>
 </html>
