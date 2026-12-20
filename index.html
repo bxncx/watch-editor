@@ -118,16 +118,17 @@ button:disabled {
     <div class="subtitle">Garmin üzenet szerkesztése</div>
 
     <label>GitHub felhasználónév</label>
-    <input id="owner" placeholder="Pl. legendarybence">
+    <input id="owner" placeholder="bxncx">
 
     <label>Repository neve</label>
-    <input id="repo" placeholder="atomic-watch-editor">
+    <input id="repo" placeholder="watch-editor">
 
     <label>GitHub hozzáférési token</label>
     <input id="token" type="password" placeholder="GitHub token">
 
     <label>Üzenet címe</label>
-    <input id="title" maxlength="60" placeholder="Pl. Fontos információ">
+    <input id="title" maxlength="60"
+        placeholder="Pl. Fontos információ">
 
     <label>Üzenet szövege</label>
     <textarea id="message" maxlength="2000"
@@ -155,8 +156,8 @@ const messageInput = document.getElementById("message");
 const statusText = document.getElementById("status");
 const saveButton = document.getElementById("saveButton");
 
-ownerInput.value = localStorage.getItem("atomic_owner") || "";
-repoInput.value = localStorage.getItem("atomic_repo") || "";
+ownerInput.value = localStorage.getItem("atomic_owner") || "bxncx";
+repoInput.value = localStorage.getItem("atomic_repo") || "watch-editor";
 tokenInput.value = localStorage.getItem("atomic_token") || "";
 
 function getSettings() {
@@ -168,8 +169,8 @@ function getSettings() {
 }
 
 function apiUrl(owner, repo) {
-    return `https://api.github.com/repos/${owner}/${repo}/contents/message.json`;
-        }
+    return `https://api.github.com/repos/${owner}/${repo}/contents/message.txt`;
+}
 
 function encodeBase64(text) {
     const bytes = new TextEncoder().encode(text);
@@ -184,15 +185,35 @@ function encodeBase64(text) {
 
 function decodeBase64(text) {
     const binary = atob(text.replace(/\n/g, ""));
-    const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
+    const bytes = Uint8Array.from(
+        binary,
+        char => char.charCodeAt(0)
+    );
+
     return new TextDecoder().decode(bytes);
+}
+
+function parseMessage(text) {
+    const separator = text.indexOf("\n");
+
+    if (separator === -1) {
+        return {
+            title: text.trim(),
+            content: ""
+        };
+    }
+
+    return {
+        title: text.substring(0, separator).trim(),
+        content: text.substring(separator + 1)
+    };
 }
 
 async function loadMessage() {
     const { owner, repo } = getSettings();
 
     if (!owner || !repo) {
-        statusText.textContent = "Add meg a GitHub felhasználóneved és repositorydat!";
+        statusText.textContent = "Add meg a GitHub adataidat!";
         return;
     }
 
@@ -207,34 +228,30 @@ async function loadMessage() {
             cache: "no-store"
         });
 
-        if (response.status === 404) {
-            statusText.textContent = "Még nincs elmentett üzenet.";
-            return;
-        }
-
         if (!response.ok) {
             throw new Error("GitHub hiba: " + response.status);
         }
 
         const file = await response.json();
-        const data = JSON.parse(decodeBase64(file.content));
+        const data = parseMessage(decodeBase64(file.content));
 
-        titleInput.value = data.title || "";
-        messageInput.value = data.content || "";
+        titleInput.value = data.title;
+        messageInput.value = data.content;
 
-        statusText.textContent = "Mentett üzenet betöltve!";
+        statusText.textContent = "Üzenet betöltve!";
+
     } catch (error) {
         statusText.textContent = error.message;
     }
 }
 
-
 async function saveMessage() {
     const { owner, repo, token } = getSettings();
-    const title = titleInput.value.trim();
-    const content = messageInput.value.trim();
 
-    if (!owner || !repo || !token || !title || !content) {
+    const title = titleInput.value.trim();
+    const content = messageInput.value;
+
+    if (!owner || !repo || !token || !title || !content.trim()) {
         statusText.textContent = "Minden mezőt tölts ki!";
         return;
     }
@@ -256,8 +273,8 @@ async function saveMessage() {
             "Content-Type": "application/json"
         };
 
-        // Aktuális fájl és SHA lekérése
-        const existing = await fetch(url + "?t=" + Date.now(), {
+        // A meglévő fájl SHA-azonosítója szükséges a frissítéshez.
+        const existing = await fetch(url, {
             headers,
             cache: "no-store"
         });
@@ -271,15 +288,12 @@ async function saveMessage() {
             throw new Error("Lekérési hiba: " + existing.status);
         }
 
-        const data = {
-            title,
-            content,
-            updatedAt: new Date().toISOString()
-        };
+        // Egyszerű szöveg: első sor = cím, utána a tartalom.
+        const fileContent = title + "\n" + content;
 
         const body = {
             message: "Update Atomic Watch message",
-            content: encodeBase64(JSON.stringify(data, null, 2))
+            content: encodeBase64(fileContent)
         };
 
         if (sha) {
@@ -294,30 +308,13 @@ async function saveMessage() {
 
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.message || "Mentési hiba: " + response.status);
+            throw new Error(
+                error.message || "Mentési hiba: " + response.status
+            );
         }
 
-        // Visszaellenőrizzük a GitHubon tárolt tartalmat
-        const verify = await fetch(url + "?t=" + Date.now(), {
-            headers,
-            cache: "no-store"
-        });
-
-        if (!verify.ok) {
-            throw new Error("A mentés ellenőrzése sikertelen.");
-        }
-
-        const savedFile = await verify.json();
-        const savedData = JSON.parse(decodeBase64(savedFile.content));
-
-        if (
-            savedData.title !== title ||
-            savedData.content !== content
-        ) {
-            throw new Error("A GitHubon tárolt tartalom nem egyezik!");
-        }
-
-        statusText.textContent = "Sikeresen elmentve és ellenőrizve!";
+        statusText.textContent =
+            "Sikeresen elmentve a GitHubra!";
 
     } catch (error) {
         statusText.textContent = error.message;
@@ -326,7 +323,6 @@ async function saveMessage() {
         saveButton.disabled = false;
     }
 }
-
 </script>
 </body>
 </html>
